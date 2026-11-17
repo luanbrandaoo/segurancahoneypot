@@ -1,0 +1,23 @@
+services:
+  cowrie:
+    image: cowrie/cowrie:latest
+    container_name: cowrie-honeypot
+    restart: unless-stopped
+    ports:
+      - "${HONEYPOT_PORT:-22}:2222"
+    volumes:
+      - ./cowrie-config/cowrie.cfg:/cowrie/cowrie-git/etc/cowrie.cfg:ro
+      - ./data/logs:/cowrie/cowrie-git/var/log/cowrie
+      - ./data/downloads:/cowrie/cowrie-git/var/lib/cowrie/downloads
+      - ./data/tty:/cowrie/cowrie-git/var/lib/cowrie/tty
+    environment:
+      - COWRIE_HONEYPOT_HOSTNAME=srv-prod-web01
+    deploy:
+      resources:
+        limits:
+          cpus: '0.75'
+          memory: 512M
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL

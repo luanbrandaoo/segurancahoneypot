@@ -1,0 +1,28 @@
+services:
+  cowrie:
+    image: cowrie/cowrie:latest
+    container_name: cowrie-honeypot
+    restart: unless-stopped
+    ports:
+      - "${HONEYPOT_PORT:-22}:2222"
+    volumes:
+      - cowrie-data-logs:/cowrie/cowrie-git/var/log/cowrie
+      - cowrie-data-downloads:/cowrie/cowrie-git/var/lib/cowrie/downloads
+      - cowrie-data-tty:/cowrie/cowrie-git/var/lib/cowrie/tty
+    environment:
+      - COWRIE_HONEYPOT_HOSTNAME=srv-prod-web01
+    labels:
+      - "traefik.enable=false"
+      - "coolify.managed=true"
+    deploy:
+      resources:
+        limits:
+          cpus: '0.75'
+          memory: 512M
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  cowrie-data-logs:
+  cowrie-data-downloads:
+  cowrie-data-tty:
